@@ -1,0 +1,352 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — AndikaKost{% endblock %}
+
+{% block content %}
+{% if current_user.role == 'ADMIN' %}
+    <!-- ===================== DASHBOARD ADMIN ===================== -->
+    <div class="dashboard-hero">
+        <div class="hero-content">
+            <span class="hero-eyebrow">Panel Pengelola Kos &middot; Administrator</span>
+            <h1 class="hero-title">Selamat datang, {{ current_user.full_name }}</h1>
+            <p class="hero-subtitle">
+                Ringkasan hunian kamar, pembayaran sewa, pesanan masuk, dan aktivitas keamanan sistem.
+            </p>
+        </div>
+        <div class="hero-actions">
+            <a href="{{ url_for('kamar_create') }}" class="btn btn-primary">+ Tambah Kamar</a>
+            <a href="{{ url_for('pesanan_list') }}" class="btn btn-hero-outline">
+                Pesanan{% if stats.pesanan_pending > 0 %} ({{ stats.pesanan_pending }}){% endif %}
+            </a>
+            <a href="{{ url_for('admin_panel') }}" class="btn btn-hero-outline">Audit Log</a>
+        </div>
+    </div>
+
+    <div class="stats-grid-4">
+        <div class="stat-card stat-blue">
+            <div class="stat-label">Kamar Terisi</div>
+            <div class="stat-value">{{ stats.kamar_terisi }} / {{ stats.total_kamar }}</div>
+            <div class="stat-note">{{ stats.kamar_kosong }} kamar kosong tersedia</div>
+        </div>
+        <div class="stat-card stat-green">
+            <div class="stat-label">Penghuni Aktif</div>
+            <div class="stat-value">{{ stats.penghuni_aktif }}</div>
+            <div class="stat-note">Terdaftar menempati kamar</div>
+        </div>
+        <div class="stat-card stat-indigo">
+            <div class="stat-label">Pemasukan Lunas</div>
+            <div class="stat-value stat-value-money">{{ stats.total_lunas | rupiah }}</div>
+            <div class="stat-note">{{ stats.tagihan_pending }} tagihan belum lunas</div>
+        </div>
+        <div class="stat-card stat-amber">
+            <div class="stat-label">Pesanan Menunggu</div>
+            <div class="stat-value">{{ stats.pesanan_pending }}</div>
+            <div class="stat-note">
+                <a href="{{ url_for('pesanan_list') }}" class="stat-link">Verifikasi pesanan &rarr;</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="two-col">
+        <div class="card card-flush-table">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title">Status Kamar</h2>
+                    <p class="card-subtitle">Ketersediaan unit kamar saat ini</p>
+                </div>
+                <a href="{{ url_for('kamar_list') }}" class="btn btn-secondary btn-sm">Kelola Kamar</a>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Kamar</th>
+                            <th>Tipe</th>
+                            <th>Harga/Bulan</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for k in kamar_list %}
+                        <tr>
+                            <td><strong>{{ k.nomor_kamar }}</strong></td>
+                            <td><span class="badge badge-neutral">{{ k.tipe }}</span></td>
+                            <td class="text-nowrap">{{ k.harga_bulanan | rupiah }}</td>
+                            <td>
+                                {% if k.status == 'Terisi' %}
+                                    <span class="badge badge-info">Terisi</span>
+                                {% else %}
+                                    <span class="badge badge-success">Kosong</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="empty-state">Belum ada data kamar.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card card-flush-table">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title">Pesanan Masuk Terbaru</h2>
+                    <p class="card-subtitle">Permintaan sewa kamar dari penghuni</p>
+                </div>
+                <a href="{{ url_for('pesanan_list') }}" class="btn btn-secondary btn-sm">Lihat Semua</a>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Pemesan</th>
+                            <th>Kamar</th>
+                            <th>Durasi</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for pm in pesanan_terbaru %}
+                        <tr>
+                            <td>
+                                <strong>{{ pm.nama_pemesan }}</strong>
+                                <div class="cell-sub">{{ pm.tanggal_masuk }}</div>
+                            </td>
+                            <td>{{ pm.nomor_kamar }}</td>
+                            <td class="text-nowrap">{{ pm.durasi_bulan }} bln</td>
+                            <td>
+                                {% if pm.status == 'Menunggu' %}
+                                    <span class="badge badge-warning">Menunggu</span>
+                                {% elif pm.status == 'Disetujui' %}
+                                    <span class="badge badge-success">Disetujui</span>
+                                {% elif pm.status == 'Ditolak' %}
+                                    <span class="badge badge-danger">Ditolak</span>
+                                {% else %}
+                                    <span class="badge badge-neutral">Dibatalkan</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="empty-state">Belum ada pesanan masuk.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="two-col">
+        <div class="card card-flush-table">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title">Pembayaran Terbaru</h2>
+                    <p class="card-subtitle">5 transaksi sewa terakhir</p>
+                </div>
+                <a href="{{ url_for('pembayaran_list') }}" class="btn btn-secondary btn-sm">Lihat Semua</a>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Penghuni</th>
+                            <th>Periode</th>
+                            <th>Jumlah</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in pembayaran_terbaru %}
+                        <tr>
+                            <td>
+                                <strong>{{ p.nama_penghuni }}</strong>
+                                {% if p.nomor_kamar %}<div class="cell-sub">Kamar {{ p.nomor_kamar }}</div>{% endif %}
+                            </td>
+                            <td>{{ p.periode }}</td>
+                            <td class="text-nowrap">{{ p.jumlah | rupiah }}</td>
+                            <td>
+                                {% if p.status == 'Lunas' %}
+                                    <span class="badge badge-success">Lunas</span>
+                                {% else %}
+                                    <span class="badge badge-warning">Belum Lunas</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="empty-state">Belum ada data pembayaran.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card card-flush-table">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title">Aktivitas Keamanan Terbaru</h2>
+                    <p class="card-subtitle">Monitoring log autentikasi &amp; RBAC</p>
+                </div>
+                <a href="{{ url_for('admin_panel') }}" class="btn btn-secondary btn-sm">Detail Log</a>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Event</th>
+                            <th>User</th>
+                            <th>Path</th>
+                            <th>Waktu (UTC)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in recent_logs %}
+                        <tr>
+                            <td>
+                                {% if log.event_type in ['ACCESS_DENIED', 'LOGIN_FAILED', 'CSRF_FAILED'] %}
+                                    <span class="badge badge-danger">{{ log.event_type }}</span>
+                                {% elif log.event_type == 'LOGIN_SUCCESS' %}
+                                    <span class="badge badge-success">{{ log.event_type }}</span>
+                                {% elif log.event_type in ['ADMIN_ACTION', 'BOOKING_CREATE'] %}
+                                    <span class="badge badge-info">{{ log.event_type }}</span>
+                                {% elif log.event_type == 'BOOKING_CANCEL' %}
+                                    <span class="badge badge-warning">{{ log.event_type }}</span>
+                                {% else %}
+                                    <span class="badge badge-neutral">{{ log.event_type }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ log.username }}</td>
+                            <td><code class="code-sm">{{ log.path }}</code></td>
+                            <td class="cell-sub text-nowrap">{{ log.timestamp[11:19] }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="empty-state">Belum ada aktivitas keamanan.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+{% else %}
+    <!-- ===================== DASHBOARD USER ===================== -->
+    <div class="dashboard-hero dashboard-hero-user">
+        <div class="hero-content">
+            <span class="hero-eyebrow">Portal Penghuni &middot; Akses Terbatas</span>
+            <h1 class="hero-title">Halo, {{ current_user.full_name }}</h1>
+            <p class="hero-subtitle">
+                Lihat kamar kosong yang tersedia, ajukan pemesanan kamar baru, dan pantau status pesanan Anda.
+            </p>
+        </div>
+        <div class="hero-actions">
+            <a href="{{ url_for('kamar_list') }}" class="btn btn-primary">Jelajahi Kamar</a>
+            <a href="{{ url_for('pesanan_list') }}" class="btn btn-hero-outline">
+                Pesanan Saya{% if stats.pesanan_pending > 0 %} ({{ stats.pesanan_pending }}){% endif %}
+            </a>
+        </div>
+    </div>
+
+    <div class="stats-grid-3">
+        <div class="stat-card stat-green">
+            <div class="stat-label">Kamar Kosong</div>
+            <div class="stat-value">{{ stats.kamar_kosong }}</div>
+            <div class="stat-note">Siap dipesan sekarang</div>
+        </div>
+        <div class="stat-card stat-blue">
+            <div class="stat-label">Total Unit Kamar</div>
+            <div class="stat-value">{{ stats.total_kamar }}</div>
+            <div class="stat-note">{{ stats.kamar_terisi }} kamar sedang terisi</div>
+        </div>
+        <div class="stat-card stat-amber">
+            <div class="stat-label">Pesanan Menunggu</div>
+            <div class="stat-value">{{ stats.pesanan_pending }}</div>
+            <div class="stat-note">Dari total {{ stats.pesanan_total_user }} pesanan Anda</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <h2 class="card-title">Kamar Kosong Siap Dipesan</h2>
+                <p class="card-subtitle">Pilih unit kamar di bawah ini untuk mengajukan pemesanan sewa</p>
+            </div>
+            <a href="{{ url_for('kamar_list') }}" class="btn btn-secondary btn-sm">Semua Kamar</a>
+        </div>
+
+        {% if kamar_kosong_cards %}
+        <div class="room-grid">
+            {% for k in kamar_kosong_cards %}
+            <div class="room-card">
+                <div class="room-card-top">
+                    <div>
+                        <div class="room-number">Kamar {{ k.nomor_kamar }}</div>
+                        <span class="badge badge-neutral">{{ k.tipe }}</span>
+                    </div>
+                    <span class="badge badge-success">Kosong</span>
+                </div>
+                <div class="room-price">
+                    {{ k.harga_bulanan | rupiah }} <span>/ bulan</span>
+                </div>
+                <p class="room-facilities">{{ k.fasilitas or 'Fasilitas standar kos' }}</p>
+                <div class="room-card-foot">
+                    <a href="{{ url_for('kamar_pesan', kamar_id=k.id) }}" class="btn btn-primary btn-block">Pesan Kamar Ini</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">Saat ini seluruh kamar sedang terisi. Silakan cek kembali nanti.</div>
+        {% endif %}
+    </div>
+
+    <div class="card card-flush-table">
+        <div class="card-header">
+            <div>
+                <h2 class="card-title">Riwayat Pesanan Saya</h2>
+                <p class="card-subtitle">Hanya menampilkan pesanan milik akun {{ current_user.username }}</p>
+            </div>
+            <a href="{{ url_for('pesanan_list') }}" class="btn btn-secondary btn-sm">Kelola Pesanan</a>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Kamar</th>
+                        <th>Tanggal Masuk</th>
+                        <th>Durasi</th>
+                        <th>Estimasi Total</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for pm in pesanan_saya %}
+                    <tr>
+                        <td><strong>#{{ pm.id }}</strong></td>
+                        <td>{{ pm.nomor_kamar }} ({{ pm.tipe }})</td>
+                        <td>{{ pm.tanggal_masuk }}</td>
+                        <td class="text-nowrap">{{ pm.durasi_bulan }} bln</td>
+                        <td class="text-nowrap">{{ (pm.harga_bulanan * pm.durasi_bulan) | rupiah }}</td>
+                        <td>
+                            {% if pm.status == 'Menunggu' %}
+                                <span class="badge badge-warning">Menunggu</span>
+                            {% elif pm.status == 'Disetujui' %}
+                                <span class="badge badge-success">Disetujui</span>
+                            {% elif pm.status == 'Ditolak' %}
+                                <span class="badge badge-danger">Ditolak</span>
+                            {% else %}
+                                <span class="badge badge-neutral">Dibatalkan</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="empty-state">
+                            Anda belum memiliki pesanan kamar. Pilih salah satu kamar kosong di atas untuk mulai memesan.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

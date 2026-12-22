@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Panel Admin &amp; Security Log — AndikaKost{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Panel Administrator &amp; Security Audit Log</h1>
+        <p class="page-subtitle">Halaman khusus role <strong>ADMIN</strong>. Role <strong>USER</strong> akan menerima HTTP 403 ACCESS DENIED.</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Daftar Akun Terdaftar (RBAC)</h2>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Username</th>
+                    <th>Nama Lengkap</th>
+                    <th>Role</th>
+                    <th>Dibuat (UTC)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td>{{ u.id }}</td>
+                    <td><strong>{{ u.username }}</strong></td>
+                    <td>{{ u.full_name }}</td>
+                    <td>
+                        <span class="role-pill {% if u.role == 'ADMIN' %}role-admin{% else %}role-user{% endif %}">
+                            {{ u.role }}
+                        </span>
+                    </td>
+                    <td>{{ u.created_at }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Security Audit Log (50 Aktivitas Terbaru)</h2>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Waktu (UTC)</th>
+                    <th>Event</th>
+                    <th>User</th>
+                    <th>Role</th>
+                    <th>IP</th>
+                    <th>Path</th>
+                    <th>Detail</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td>{{ log.timestamp }}</td>
+                    <td>
+                        {% if log.event_type in ['ACCESS_DENIED', 'LOGIN_FAILED', 'CSRF_FAILED'] %}
+                            <span class="badge badge-danger">{{ log.event_type }}</span>
+                        {% elif log.event_type == 'LOGIN_SUCCESS' %}
+                            <span class="badge badge-success">{{ log.event_type }}</span>
+                        {% elif log.event_type in ['ADMIN_ACTION', 'BOOKING_CREATE'] %}
+                            <span class="badge badge-info">{{ log.event_type }}</span>
+                        {% elif log.event_type == 'BOOKING_CANCEL' %}
+                            <span class="badge badge-warning">{{ log.event_type }}</span>
+                        {% else %}
+                            <span class="badge badge-neutral">{{ log.event_type }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ log.username }}</td>
+                    <td>{{ log.role }}</td>
+                    <td>{{ log.ip_address }}</td>
+                    <td><code>{{ log.path }}</code></td>
+                    <td>{{ log.detail }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="empty-state">Belum ada log keamanan.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+

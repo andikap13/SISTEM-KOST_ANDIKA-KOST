@@ -1,0 +1,25 @@
+# Secret & file konfigurasi lokal
+.env
+.env.local
+.env.*
+!.env.example
+
+# Database lokal
+data/
+*.db
+*.sqlite
+*.sqlite3
+
+# Python cache & virtual environment
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+

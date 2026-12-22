@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Pesan Kamar {{ kamar.nomor_kamar }} — AndikaKost{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Pesan Kamar {{ kamar.nomor_kamar }}</h1>
+        <p class="page-subtitle">Ajukan pemesanan kamar. Pesanan akan diverifikasi terlebih dahulu oleh Administrator.</p>
+    </div>
+</div>
+
+<div class="card form-card">
+    <div class="card-header">
+        <h2 class="card-title">Detail Kamar Pilihan</h2>
+        <span class="badge badge-success">Kosong</span>
+    </div>
+    <table>
+        <tbody>
+            <tr>
+                <th>Nomor Kamar</th>
+                <td><strong>{{ kamar.nomor_kamar }}</strong> ({{ kamar.tipe }})</td>
+            </tr>
+            <tr>
+                <th>Harga Sewa</th>
+                <td><strong>{{ kamar.harga_bulanan | rupiah }}</strong> / bulan</td>
+            </tr>
+            <tr>
+                <th>Fasilitas</th>
+                <td>{{ kamar.fasilitas or '-' }}</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="card form-card">
+    <div class="card-header">
+        <h2 class="card-title">Formulir Pemesanan</h2>
+    </div>
+    <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-group">
+            <label for="nama_pemesan">Nama Lengkap Pemesan</label>
+            <input
+                id="nama_pemesan"
+                name="nama_pemesan"
+                type="text"
+                maxlength="100"
+                class="form-control"
+                value="{{ form_data.nama_pemesan or '' }}"
+                placeholder="Masukkan nama lengkap"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="no_hp">Nomor HP Aktif</label>
+            <input
+                id="no_hp"
+                name="no_hp"
+                type="text"
+                maxlength="25"
+                class="form-control"
+                value="{{ form_data.no_hp or '' }}"
+                placeholder="Contoh: 081234567890"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="tanggal_masuk">Rencana Tanggal Masuk</label>
+            <input
+                id="tanggal_masuk"
+                name="tanggal_masuk"
+                type="date"
+                class="form-control"
+                value="{{ form_data.tanggal_masuk or '' }}"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="durasi_bulan">Durasi Sewa (Bulan)</label>
+            <input
+                id="durasi_bulan"
+                name="durasi_bulan"
+                type="number"
+                min="1"
+                max="24"
+                class="form-control"
+                value="{{ form_data.durasi_bulan or 1 }}"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="catatan">Catatan Tambahan (Opsional)</label>
+            <input
+                id="catatan"
+                name="catatan"
+                type="text"
+                maxlength="200"
+                class="form-control"
+                value="{{ form_data.catatan or '' }}"
+                placeholder="Mis. rencana survei atau jam kedatangan"
+            >
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Kirim Pesanan Kamar</button>
+            <a href="{{ url_for('kamar_list') }}" class="btn btn-secondary">Batal</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

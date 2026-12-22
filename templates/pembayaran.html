@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Data Pembayaran — AndikaKost{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Data Pembayaran Sewa</h1>
+        <p class="page-subtitle">Riwayat pembayaran bulanan dan status pelunasan penghuni kos.</p>
+    </div>
+    {% if current_user.role == 'ADMIN' %}
+    <a href="{{ url_for('pembayaran_create') }}" class="btn btn-primary">+ Catat Pembayaran</a>
+    {% endif %}
+</div>
+
+<div class="card">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Penghuni</th>
+                    <th>Kamar</th>
+                    <th>Periode</th>
+                    <th>Jumlah</th>
+                    <th>Tanggal Bayar</th>
+                    <th>Status</th>
+                    <th>Catatan</th>
+                    {% if current_user.role == 'ADMIN' %}
+                    <th>Aksi</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in pembayaran_rows %}
+                <tr>
+                    <td><strong>{{ p.nama_penghuni }}</strong></td>
+                    <td>{{ p.nomor_kamar or '-' }}</td>
+                    <td>{{ p.periode }}</td>
+                    <td>{{ p.jumlah | rupiah }}</td>
+                    <td>{{ p.tanggal_bayar }}</td>
+                    <td>
+                        {% if p.status == 'Lunas' %}
+                            <span class="badge badge-success">Lunas</span>
+                        {% else %}
+                            <span class="badge badge-warning">Belum Lunas</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ p.catatan or '-' }}</td>
+                    {% if current_user.role == 'ADMIN' %}
+                    <td>
+                        <div class="actions-cell">
+                            <a href="{{ url_for('pembayaran_edit', pembayaran_id=p.id) }}" class="btn btn-secondary btn-sm">Edit</a>
+                            <form method="POST" action="{{ url_for('pembayaran_delete', pembayaran_id=p.id) }}" class="inline-form">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+                            </form>
+                        </div>
+                    </td>
+                    {% endif %}
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="{% if current_user.role == 'ADMIN' %}8{% else %}7{% endif %}" class="empty-state">
+                        Belum ada data pembayaran.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+

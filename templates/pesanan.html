@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}{% if current_user.role == 'ADMIN' %}Kelola Pesanan Kamar{% else %}Pesanan Saya{% endif %} — AndikaKost{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>{% if current_user.role == 'ADMIN' %}Daftar Pesanan Kamar{% else %}Pesanan Kamar Saya{% endif %}</h1>
+        <p class="page-subtitle">
+            {% if current_user.role == 'ADMIN' %}
+                Verifikasi pesanan masuk. Menyetujui pesanan otomatis menambahkan penghuni, menandai kamar Terisi, dan membuat tagihan awal.
+            {% else %}
+                Pilih kamar kosong untuk memesan, atau pantau dan batalkan pesanan milik Anda yang masih menunggu konfirmasi.
+            {% endif %}
+        </p>
+    </div>
+</div>
+
+{% if current_user.role == 'USER' %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Kamar Kosong Tersedia untuk Dipesan</h2>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>No. Kamar</th>
+                    <th>Tipe</th>
+                    <th>Harga/Bulan</th>
+                    <th>Fasilitas</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for k in kamar_kosong %}
+                <tr>
+                    <td><strong>{{ k.nomor_kamar }}</strong></td>
+                    <td>{{ k.tipe }}</td>
+                    <td>{{ k.harga_bulanan | rupiah }}</td>
+                    <td>{{ k.fasilitas or '-' }}</td>
+                    <td>
+                        <a href="{{ url_for('kamar_pesan', kamar_id=k.id) }}" class="btn btn-primary btn-sm">Pesan Kamar</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="empty-state">Saat ini tidak ada kamar kosong yang tersedia.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">{% if current_user.role == 'ADMIN' %}Semua Riwayat Pesanan{% else %}Riwayat Pesanan Saya{% endif %}</h2>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    {% if current_user.role == 'ADMIN' %}
+                    <th>Akun Pemesan</th>
+                    {% endif %}
+                    <th>Nama Pemesan</th>
+                    <th>No. HP</th>
+                    <th>Kamar</th>
+                    <th>Tanggal Masuk</th>
+                    <th>Durasi</th>
+                    <th>Estimasi Total</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pm in pesanan_rows %}
+                <tr>
+                    <td>#{{ pm.id }}</td>
+                    {% if current_user.role == 'ADMIN' %}
+                    <td>{{ pm.username_pemesan }}</td>
+                    {% endif %}
+                    <td>
+                        <strong>{{ pm.nama_pemesan }}</strong>
+                        {% if pm.catatan %}<br><small>{{ pm.catatan }}</small>{% endif %}
+                    </td>
+                    <td>{{ pm.no_hp }}</td>
+                    <td>{{ pm.nomor_kamar }} ({{ pm.tipe }})</td>
+                    <td>{{ pm.tanggal_masuk }}</td>
+                    <td>{{ pm.durasi_bulan }} bln</td>
+                    <td>{{ (pm.harga_bulanan * pm.durasi_bulan) | rupiah }}</td>
+                    <td>
+                        {% if pm.status == 'Menunggu' %}
+                            <span class="badge badge-warning">Menunggu</span>
+                        {% elif pm.status == 'Disetujui' %}
+                            <span class="badge badge-success">Disetujui</span>
+                        {% elif pm.status == 'Ditolak' %}
+                            <span class="badge badge-danger">Ditolak</span>
+                        {% else %}
+                            <span class="badge badge-neutral">Dibatalkan</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="actions-cell">
+                            {% if pm.status == 'Menunggu' %}
+                                {% if current_user.role == 'ADMIN' %}
+                                    <form method="POST" action="{{ url_for('pesanan_proses', pesanan_id=pm.id) }}" class="inline-form">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <input type="hidden" name="aksi" value="setujui">
+                                        <button type="submit" class="btn btn-primary btn-sm">Setujui</button>
+                                    </form>
+                                    <form method="POST" action="{{ url_for('pesanan_proses', pesanan_id=pm.id) }}" class="inline-form">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <input type="hidden" name="aksi" value="tolak">
+                                        <button type="submit" class="btn btn-danger btn-sm">Tolak</button>
+                                    </form>
+                                {% else %}
+                                    <form method="POST" action="{{ url_for('pesanan_batal', pesanan_id=pm.id) }}" class="inline-form">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-danger btn-sm">Batalkan</button>
+                                    </form>
+                                {% endif %}
+                            {% else %}
+                                <span class="badge badge-neutral">Selesai</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="{% if current_user.role == 'ADMIN' %}10{% else %}9{% endif %}" class="empty-state">
+                        Belum ada pesanan kamar.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

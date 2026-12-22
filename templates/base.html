@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AndikaKost — Sistem Manajemen Kos{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+    {% if current_user %}
+    <nav class="navbar">
+        <div class="navbar-inner">
+            <a href="{{ url_for('dashboard') }}" class="brand">
+                <span class="brand-mark">AK</span>
+                AndikaKost <span class="brand-badge">Secure Container</span>
+            </a>
+            <div class="nav-links">
+                <a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}">Dashboard</a>
+                <a href="{{ url_for('kamar_list') }}" class="{% if request.endpoint in ['kamar_list', 'kamar_create', 'kamar_edit', 'kamar_pesan'] %}active{% endif %}">Kamar</a>
+                <a href="{{ url_for('pesanan_list') }}" class="{% if request.endpoint == 'pesanan_list' %}active{% endif %}">{% if current_user.role == 'ADMIN' %}Pesanan{% else %}Pesanan Saya{% endif %}</a>
+                <a href="{{ url_for('penghuni_list') }}" class="{% if request.endpoint in ['penghuni_list', 'penghuni_create', 'penghuni_edit'] %}active{% endif %}">Penghuni</a>
+                <a href="{{ url_for('pembayaran_list') }}" class="{% if request.endpoint in ['pembayaran_list', 'pembayaran_create', 'pembayaran_edit'] %}active{% endif %}">Pembayaran</a>
+                {% if current_user.role == 'ADMIN' %}
+                <a href="{{ url_for('admin_panel') }}" class="{% if request.endpoint == 'admin_panel' %}active{% endif %}">Admin &amp; Log</a>
+                {% endif %}
+            </div>
+            <div class="nav-user">
+                <span>{{ current_user.username }}</span>
+                <span class="role-pill {% if current_user.role == 'ADMIN' %}role-admin{% else %}role-user{% endif %}">
+                    {{ current_user.role }}
+                </span>
+                <form method="POST" action="{{ url_for('logout') }}" class="inline-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-logout">Logout</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+    {% endif %}
+
+    <main class="container {% block main_class %}{% endblock %}">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        AndikaKost &mdash; Sistem Manajemen Kos (Flask + SQLite + Docker Non-Root + RBAC)
+    </footer>
+</body>
+</html>
+

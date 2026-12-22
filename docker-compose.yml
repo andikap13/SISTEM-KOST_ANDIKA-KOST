@@ -1,0 +1,24 @@
+services:
+  sistem-kos:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sistem-kos-app
+    ports:
+      - "5000:5000"
+    env_file:
+      - .env
+    volumes:
+      - kos_data:/app/data
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
+    restart: unless-stopped
+
+volumes:
+  kos_data:
+

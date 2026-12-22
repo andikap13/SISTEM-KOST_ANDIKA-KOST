@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Login — AndikaKost{% endblock %}
+{% block body_class %}auth-body{% endblock %}
+{% block main_class %}auth-container{% endblock %}
+
+{% block content %}
+<div class="auth-card">
+    <section class="auth-visual">
+        <div class="auth-brand-row">
+            <div class="auth-logo">AK</div>
+            <div>
+                <div class="auth-brand-name">AndikaKost</div>
+                <div class="auth-brand-tag">Smart &amp; Secure Living</div>
+            </div>
+        </div>
+
+        <h2 class="auth-visual-title">Kelola &amp; pesan kamar kos lebih aman dan praktis.</h2>
+        <p class="auth-visual-desc">
+            Platform manajemen hunian kos modern dengan autentikasi aman, pemisahan hak akses,
+            dan pemantauan aktivitas secara real-time.
+        </p>
+
+        <div class="auth-features">
+            <div class="auth-feature-item">
+                <span class="auth-feature-dot">1</span>
+                <div>
+                    <strong>Kamar Terdata Rapi</strong>
+                    <p>Pantau ketersediaan tipe Standard, Deluxe, hingga VIP.</p>
+                </div>
+            </div>
+            <div class="auth-feature-item">
+                <span class="auth-feature-dot">2</span>
+                <div>
+                    <strong>Pemesanan Kamar Mudah</strong>
+                    <p>Pengguna dapat memilih dan memesan kamar kosong langsung.</p>
+                </div>
+            </div>
+            <div class="auth-feature-item">
+                <span class="auth-feature-dot">3</span>
+                <div>
+                    <strong>Keamanan Container Berlapis</strong>
+                    <p>RBAC, password hash, non-root Docker, dan audit log.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="auth-form-panel">
+        <div class="auth-form-head">
+            <span class="auth-pill">Portal Login</span>
+            <h1 class="auth-title">Selamat Datang</h1>
+            <p class="auth-desc">Masuk dengan akun AndikaKost Anda untuk melanjutkan.</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('login') }}" class="auth-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input
+                    id="username"
+                    name="username"
+                    type="text"
+                    class="form-control auth-input"
+                    placeholder="Masukkan username"
+                    autocomplete="username"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input
+                    id="password"
+                    name="password"
+                    type="password"
+                    class="form-control auth-input"
+                    placeholder="Masukkan password"
+                    autocomplete="current-password"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block auth-submit">
+                Masuk ke AndikaKost &rarr;
+            </button>
+        </form>
+
+        <div class="auth-security-strip">
+            <span class="auth-sec-chip">Password Hash</span>
+            <span class="auth-sec-chip">CSRF Protected</span>
+            <span class="auth-sec-chip">Audit Log Aktif</span>
+        </div>
+    </section>
+</div>
+{% endblock %}

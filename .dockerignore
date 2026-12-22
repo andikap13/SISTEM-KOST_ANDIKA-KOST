@@ -1,0 +1,32 @@
+# Secret & environment variables (JANGAN pernah masuk ke image)
+.env
+.env.*
+!.env.example
+
+# Database lokal & data runtime
+data/
+*.db
+*.sqlite
+*.sqlite3
+
+# Git & metadata editor
+.git/
+.gitignore
+.vscode/
+.idea/
+
+# Python cache & virtualenv
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+
+# Dokumen tugas & file yang tidak dibutuhkan saat runtime
+*.pdf
+*.md
+screenshots/
+docker-compose.yml
+tests/
+

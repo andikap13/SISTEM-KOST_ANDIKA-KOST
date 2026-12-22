@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Data Kamar — AndikaKost{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Data Kamar Kos</h1>
+        <p class="page-subtitle">Daftar kamar, tipe, harga sewa bulanan, fasilitas, dan status ketersediaan.</p>
+    </div>
+    {% if current_user.role == 'ADMIN' %}
+    <a href="{{ url_for('kamar_create') }}" class="btn btn-primary">+ Tambah Kamar</a>
+    {% endif %}
+</div>
+
+<div class="card">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>No. Kamar</th>
+                    <th>Tipe</th>
+                    <th>Harga/Bulan</th>
+                    <th>Fasilitas</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for k in kamar_rows %}
+                <tr>
+                    <td><strong>{{ k.nomor_kamar }}</strong></td>
+                    <td>{{ k.tipe }}</td>
+                    <td>{{ k.harga_bulanan | rupiah }}</td>
+                    <td>{{ k.fasilitas or '-' }}</td>
+                    <td>
+                        {% if k.status == 'Terisi' %}
+                            <span class="badge badge-info">Terisi</span>
+                        {% else %}
+                            <span class="badge badge-success">Kosong</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="actions-cell">
+                            {% if current_user.role == 'ADMIN' %}
+                                <a href="{{ url_for('kamar_edit', kamar_id=k.id) }}" class="btn btn-secondary btn-sm">Edit</a>
+                                <form method="POST" action="{{ url_for('kamar_delete', kamar_id=k.id) }}" class="inline-form">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+                                </form>
+                            {% else %}
+                                {% if k.status == 'Kosong' %}
+                                    <a href="{{ url_for('kamar_pesan', kamar_id=k.id) }}" class="btn btn-primary btn-sm">Pesan Kamar</a>
+                                {% else %}
+                                    <span class="badge badge-neutral">Tidak Tersedia</span>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="empty-state">
+                        Belum ada data kamar.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+

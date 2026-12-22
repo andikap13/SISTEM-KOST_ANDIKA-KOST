@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Akses Ditolak — AndikaKost{% endblock %}
+
+{% block content %}
+<div class="denied-box">
+    <div class="denied-code">403</div>
+    <h1 class="denied-title">ACCESS DENIED</h1>
+    <p class="denied-text">
+        Akun Anda (<strong>{{ current_user.username }}</strong>, role <strong>{{ current_user.role }}</strong>)
+        tidak memiliki izin untuk mengakses halaman ini.
+        Halaman ini hanya dapat diakses oleh role <strong>{{ required_roles }}</strong>.
+    </p>
+    <p class="denied-text">
+        Percobaan akses tidak sah ini telah dicatat dalam <em>Security Audit Log</em>.
+    </p>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Kembali ke Dashboard</a>
+</div>
+{% endblock %}
+

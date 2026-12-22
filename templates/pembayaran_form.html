@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == 'edit' %}Edit{% else %}Catat{% endif %} Pembayaran — AndikaKost{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>{% if mode == 'edit' %}Edit Pembayaran{% else %}Catat Pembayaran Baru{% endif %}</h1>
+        <p class="page-subtitle">Akses khusus Administrator (RBAC).</p>
+    </div>
+</div>
+
+<div class="card form-card">
+    <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-group">
+            <label for="penghuni_id">Penghuni</label>
+            <select id="penghuni_id" name="penghuni_id" class="form-control" required>
+                <option value="">-- Pilih Penghuni --</option>
+                {% set cur_pg = (pembayaran.penghuni_id | string) if pembayaran.penghuni_id else '' %}
+                {% for pg in penghuni_options %}
+                <option value="{{ pg.id }}" {% if cur_pg == (pg.id | string) %}selected{% endif %}>
+                    {{ pg.nama }}{% if pg.nomor_kamar %} &mdash; {{ pg.nomor_kamar }} ({{ pg.harga_bulanan | rupiah }}){% endif %}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="periode">Periode Sewa (Bulan)</label>
+            <input
+                id="periode"
+                name="periode"
+                type="month"
+                class="form-control"
+                value="{{ pembayaran.periode or '2026-12' }}"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="jumlah">Jumlah (Rp)</label>
+            <input
+                id="jumlah"
+                name="jumlah"
+                type="number"
+                min="1"
+                step="1000"
+                class="form-control"
+                value="{{ pembayaran.jumlah or '' }}"
+                placeholder="Contoh: 850000"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="tanggal_bayar">Tanggal Bayar</label>
+            <input
+                id="tanggal_bayar"
+                name="tanggal_bayar"
+                type="date"
+                class="form-control"
+                value="{{ pembayaran.tanggal_bayar or '2026-12-22' }}"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="status">Status Pembayaran</label>
+            <select id="status" name="status" class="form-control" required>
+                {% set cur_status = pembayaran.status or 'Belum Lunas' %}
+                <option value="Lunas" {% if cur_status == 'Lunas' %}selected{% endif %}>Lunas</option>
+                <option value="Belum Lunas" {% if cur_status == 'Belum Lunas' %}selected{% endif %}>Belum Lunas</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="catatan">Catatan</label>
+            <input
+                id="catatan"
+                name="catatan"
+                type="text"
+                maxlength="200"
+                class="form-control"
+                value="{{ pembayaran.catatan or '' }}"
+                placeholder="Transfer bank / tunai / keterangan lain"
+            >
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Simpan</button>
+            <a href="{{ url_for('pembayaran_list') }}" class="btn btn-secondary">Batal</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == 'edit' %}Edit{% else %}Tambah{% endif %} Kamar — AndikaKost{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>{% if mode == 'edit' %}Edit Data Kamar{% else %}Tambah Kamar Baru{% endif %}</h1>
+        <p class="page-subtitle">Akses khusus Administrator (RBAC).</p>
+    </div>
+</div>
+
+<div class="card form-card">
+    <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-group">
+            <label for="nomor_kamar">Nomor Kamar</label>
+            <input
+                id="nomor_kamar"
+                name="nomor_kamar"
+                type="text"
+                class="form-control"
+                maxlength="20"
+                value="{{ kamar.nomor_kamar or '' }}"
+                placeholder="Contoh: A-103"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="tipe">Tipe Kamar</label>
+            <select id="tipe" name="tipe" class="form-control" required>
+                {% set cur_tipe = kamar.tipe or 'Standard' %}
+                <option value="Standard" {% if cur_tipe == 'Standard' %}selected{% endif %}>Standard</option>
+                <option value="Deluxe" {% if cur_tipe == 'Deluxe' %}selected{% endif %}>Deluxe</option>
+                <option value="VIP" {% if cur_tipe == 'VIP' %}selected{% endif %}>VIP</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="harga_bulanan">Harga Bulanan (Rp)</label>
+            <input
+                id="harga_bulanan"
+                name="harga_bulanan"
+                type="number"
+                min="1"
+                step="1000"
+                class="form-control"
+                value="{{ kamar.harga_bulanan or '' }}"
+                placeholder="Contoh: 850000"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="fasilitas">Fasilitas</label>
+            <input
+                id="fasilitas"
+                name="fasilitas"
+                type="text"
+                maxlength="200"
+                class="form-control"
+                value="{{ kamar.fasilitas or '' }}"
+                placeholder="Kasur, Lemari, AC, Wi-Fi"
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="status">Status Kamar</label>
+            <select id="status" name="status" class="form-control" required>
+                {% set cur_status = kamar.status or 'Kosong' %}
+                <option value="Kosong" {% if cur_status == 'Kosong' %}selected{% endif %}>Kosong</option>
+                <option value="Terisi" {% if cur_status == 'Terisi' %}selected{% endif %}>Terisi</option>
+            </select>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Simpan</button>
+            <a href="{{ url_for('kamar_list') }}" class="btn btn-secondary">Batal</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
